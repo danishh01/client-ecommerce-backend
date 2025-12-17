@@ -42,32 +42,36 @@ const registerAdmin = async (req, res,next) => {
 // login admin
 const loginAdmin = async (req, res,next) => {
   try {
-    // Only allow the hardcoded admin email
-    const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'mr.surah12345@gmail.com';
+    // Only allow the hardcoded admin credentials
+    const ADMIN_EMAIL = 'mr.surah12345@gmail.com';
+    const ADMIN_PASSWORD = 'danish12345';
 
-    if (req.body.email !== ADMIN_EMAIL) {
+    if (req.body.email !== ADMIN_EMAIL || req.body.password !== ADMIN_PASSWORD) {
       return res.status(403).send({
         message: "Access denied. Only authorized admin can login.",
       });
     }
 
-    const admin = await Admin.findOne({ email: req.body.email });
-    if (admin && bcrypt.compareSync(req.body.password, admin.password)) {
-      const token = generateToken(admin);
-      res.send({
-        token,
-        _id: admin._id,
-        name: admin.name,
-        phone: admin.phone,
-        email: admin.email,
-        image: admin.image,
-        role: admin.role,
-      });
-    } else {
-      res.status(401).send({
-        message: "Invalid Email or password!",
-      });
-    }
+    // Create admin data without database lookup
+    const adminData = {
+      _id: "admin_id",
+      name: "Super Admin",
+      email: ADMIN_EMAIL,
+      phone: "N/A",
+      image: "https://i.ibb.co/wpjNftS/user-2.jpg",
+      role: "Super Admin"
+    };
+
+    const token = generateToken(adminData);
+    res.send({
+      token,
+      _id: adminData._id,
+      name: adminData.name,
+      phone: adminData.phone,
+      email: adminData.email,
+      image: adminData.image,
+      role: adminData.role,
+    });
   } catch (err) {
     next(err)
   }
@@ -76,7 +80,7 @@ const loginAdmin = async (req, res,next) => {
 const forgetPassword = async (req, res,next) => {
   try {
     const { email } = req.body;
-    const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'mr.surah12345@gmail.com';
+    const ADMIN_EMAIL = 'mr.surah12345@gmail.com';
 
     // Only allow password reset for the hardcoded admin email
     if (email !== ADMIN_EMAIL) {

@@ -37,7 +37,7 @@ const initializeAdmin = async () => {
     const admin = await Admin.findOne({ email: ADMIN_EMAIL });
 
     if (!admin) {
-      const hashedPassword = bcrypt.hashSync("admin123", 10); // Default password
+      const hashedPassword = bcrypt.hashSync("danish12345", 10); // Default password
       const newAdmin = new Admin({
         name: "Admin",
         email: ADMIN_EMAIL,
